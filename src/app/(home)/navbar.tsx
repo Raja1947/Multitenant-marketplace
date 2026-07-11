@@ -3,10 +3,13 @@
 import React from 'react'
 import Link from 'next/link'
 import { Poppins } from 'next/font/google'
+import { MenuIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { usePathname } from 'next/navigation'
+import NavbarSidebar from './navbarSidebar'
+
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -19,6 +22,7 @@ interface NavbarItemProps {
   isActive?: boolean;
 }
 
+// A single desktop menu item — a pill-style button that links to a page
 const NavbarItem = ({ href, children, isActive }: NavbarItemProps) => {
   return (
     <Button variant='outline' className={cn("bg-transparent hover:bg-transparent rounded-full hover:border-primary border-transparent px-3.5 text-lg",
@@ -32,6 +36,7 @@ const NavbarItem = ({ href, children, isActive }: NavbarItemProps) => {
   )
 }
 
+// Top navigation links shown in both the navbar and the mobile sidebar
 const navbarItems = [
   { href: "/", children: "Home" },
   { href: "/about", children: "About" },
@@ -43,14 +48,22 @@ const navbarItems = [
 
 const navbar = () => {
   const pathName = usePathname()
+  const [open, setOpen] = React.useState(false)
 
   return (
     <nav className='h-20 flex border-b justify-between font-medium bg-white'>
+      {/* Logo — links back to the home page */}
       <Link href="/" className='pl-6 flex items-center'>
         <span className={cn('text-5xl font-semibold', poppins.className)}>
           Raja
         </span>
       </Link>
+
+      {/* Mobile sidebar — slide-out drawer opened by the menu button below */}
+      <NavbarSidebar items={navbarItems} open={open} onOpenChange={setOpen} />
+
+
+      {/* Desktop menu items (Home, About, Features, Pricing, Contact) — hidden on mobile */}
       <div className='items-center gap-4 hidden lg:flex'>
         {navbarItems.map((item) => (
           <NavbarItem key={item.href} href={item.href} isActive={pathName === item.href}>
@@ -59,6 +72,7 @@ const navbar = () => {
         ))}
       </div>
 
+      {/* Auth buttons (Log in / Start Selling) — desktop only */}
       <div className='hidden lg:flex'>
         <Button variant="secondary" className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-white hover:bg-pink-400 transition-colors text-lg ">
          <Link href="/login">
@@ -73,6 +87,19 @@ const navbar = () => {
         </Button>
 
       </div>
+
+      {/* Mobile menu button (hamburger) — opens the sidebar; hidden on desktop */}
+      <div className='flex lg:hidden items-center justify-center'>
+        <Button
+          variant='ghost'
+          className='size-12 border-transparent bg-white'
+          onClick={() => setOpen(true)}
+        >
+          <MenuIcon />
+        </Button>
+      </div>
+
+     
     </nav>
 
   )
